@@ -1,8 +1,8 @@
 # Inventor CAD review
 
-The current main assembly is [Assembly1.iam](../cad/originals/modern%20control/Assembly1.iam). The base revision adds two grounded occurrences of the same 110 mm aluminum profile and mates them to the motor holder. The revised assembly also changes the poses of the holder and moving assemblies. [Revision extraction and comparison](../output/cad/inventor-base-revision.json).
+The December 2, 2026 CAD package includes the main assembly, two corner brackets, and an electronics subassembly with an Arduino Uno R3 and an L298N driver. Activate [control.ipj](../cad/originals/modern%20control/control.ipj) in Inventor before opening [Assembly1.iam](../cad/originals/modern%20control/Assembly1.iam).
 
-The section below documents the earlier review of the [pre-base assembly](../cad/originals/modern%20control/Assembly1.pre-base.iam). The source part masses used for the existing mechanism are shared by both revisions. See the [current Simscape plant](multibody-plant.md) for composite inertias after placement changes.
+The measurements and constraint observations below come from the earlier pre-base assembly. The subsequent base revision added two grounded 110 mm aluminum profiles and changed the positions of the holder and moving assemblies. The existing Simscape exports and composite inertias reflect that base revision. [Base revision extraction](../output/cad/inventor-base-revision.json) · [Simscape plant](multibody-plant.md).
 
 ## Extracted mass properties
 

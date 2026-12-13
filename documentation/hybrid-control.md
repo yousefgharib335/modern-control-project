@@ -1,6 +1,22 @@
 # Energy-based swing-up and Stateflow switching
 
-The [current hybrid model](../models/furuta_hybrid_model.slx) connects the supervisor and controller to **System**, which contains the switching **H-Bridge**, **DC Motor**, and **Pendulum Plant**. Open **Swing-Up** to inspect **Pendulum Energy**, **Arm Acceleration Command**, and **Torque and Motor Voltage**. Stateflow selects which command reaches the motor. Run `verify_furuta_swingup_blocks` to compare the block diagram against the existing swing-up function. Its gains and swing-up settings are provisional. The instructions and results below describe the earlier example-parameter model. For the current model's interfaces and checks, see [CAD plant and controller wiring](cad-controller-wiring.md).
+The [current hybrid model](../models/furuta_hybrid_model.slx) connects the supervisor and controller to **System**, which contains the switching **H-Bridge**, **DC Motor**, and **Pendulum Plant**. Open **Swing-Up Controller** to see the energy calculation, arm acceleration command, inverse mechanics, and conversion to motor voltage. The block references the [shared swing-up subsystem](../models/furuta_swingup_controller.slx). **Supervisor** enables this command in **Swing_Up**, hands off to the balance controller in **Stabilization**, and cuts drive in **Safe_Stop**. Open **Hybrid Controller** to see the three block-based balance subsystems and the switches that route the selected voltage.
+
+The final [PID](../models/furuta_pid_model.slx), [pole placement](../models/furuta_pole_placement_model.slx), and [LQR](../models/furuta_lqr_model.slx) files reference the same swing-up subsystem and use dedicated balance controllers. **Stateflow Voltage Handoff** selects the voltage source. All three start hanging at 180° with a 15-second stop time.
+
+The shared subsystem reads the enclosing model's `p` and `drive` parameters, the same settings used by that model's electrical System. It uses the CAD pendulum inertia and center of mass for energy, and inverts the CAD equations to obtain the torque at the arm. Its voltage conversion uses the nominal averaged H-bridge model, including winding resistance, back EMF, bridge drop, effective output torque constant, and drive friction. The conversion requests zero voltage when the bridge has no voltage headroom in the required current direction. The electrical plant continues to simulate the switching bridge. The swing-up gains and Stateflow thresholds are the existing provisional settings. [CAD equations](../src/plant/furuta_cad_dynamics.m) · [Electrical drive parameters](../src/plant/furuta_assumed_motor_parameters.m)
+
+Each fixed model matched its corresponding selectable hybrid controller near upright and passed the disable-triggered Safe-Stop test. In the earlier 15-second hanging-start runs with the example swing-up parameters, all three entered Safe-Stop before reaching the upright capture window. The closest approach was 178.02° from upright. [Earlier fixed-controller test results](../output/hybrid/electrical_fixed_controller_results.csv)
+
+Run `verify_furuta_hybrid_electrical` from the project folder to test each controller from 180° and check the disable-triggered Safe-Stop. The verifier writes the results under `output/hybrid/`. Run `verify_furuta_swingup_blocks` to compare the shared blocks against the CAD equations, check that workspace parameter changes propagate, and test Stateflow switching. Run `verify_furuta_electrical_swingup` to check the swing-up drive from hanging.
+
+The electrical verifier runs each 180° case for 15 seconds. A pass requires the chart to enter and stay in Stabilization, with the pendulum within 2° of upright and its angular speed at or below 0.1 rad/s throughout the final second. The [Safe-Stop test](../output/hybrid/electrical_hybrid_safe_stop.csv) passed with zero voltage command after disable. The [chart transition check](../output/hybrid/electrical_hybrid_supervisor.log) exercised capture, fallback, re-entry and the Safe-Stop latch for each selector setting by supplying prescribed state inputs.
+
+The [earlier electrical plant runs](../output/hybrid/electrical_hybrid_capture.csv) with the example swing-up parameters stayed at least 178.02° from upright for all three selections and ended in Safe-Stop before Stabilization. The next capture evaluation is planned after the motor readings are incorporated and the shared swing-up is tuned.
+
+## Earlier example-parameter model
+
+The instructions and results below describe the earlier example-parameter model. For the current model's interfaces, see [CAD plant and controller wiring](cad-controller-wiring.md).
 
 Run from the project folder in MATLAB:
 

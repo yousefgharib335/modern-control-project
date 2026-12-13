@@ -1,24 +1,18 @@
 function verify_furuta_electrical_drive
 % Exercise the Simscape switching bridge against the CAD mechanical load.
 root = fileparts(mfilename('fullpath'));
-model = 'furuta_multibody_electrical';
+models = fullfile(root,'models');
+addpath(fullfile(root,'src','plant'),models);
+model = 'furuta_lqr_upright';
 if ~bdIsLoaded(model)
-    load_system(fullfile(root,'models',[model '.slx']));
+    load_system(fullfile(models,'phase2',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>
 end
 drive = getVariable(get_param(model,'ModelWorkspace'),'drive');
 command = [0 0 0; .005 0 0; .006 6 0; .045 6 0; .046 0 0; ...
     .052 0 0; .053 0 1; .067 0 1; .068 0 0; .075 0 0; ...
     .076 -6 0; .095 -6 0; .096 0 0; .105 0 0];
-input = Simulink.SimulationInput(model);
-input = input.setVariable('initialState',[0;pi;0;0],'Workspace',model);
-input = input.setExternalInput(command);
-input = input.setModelParameter('StopTime','0.105','SaveTime','on','TimeSaveName','tout', ...
-    'SimMechanicsOpenEditorOnUpdate','off', ...
-    'SaveOutput','on','OutputSaveName','yout','SaveFormat','Array');
-result = sim(input);
-t = result.tout;
-y = result.yout;
+[~,t,y] = furuta_electrical_simulation(models,"manual",[0;pi;0;0],command,0.105,false);
 assert(isequal(size(y),[numel(t) 7]) && all(isfinite(y),'all'), ...
     'FurutaElectrical:Output','Expected four states, winding current, torque, and terminal voltage.');
 speed = y(:,3);

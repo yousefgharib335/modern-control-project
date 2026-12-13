@@ -1,9 +1,11 @@
 function verify_furuta_electrical_upright
 % Measure cycle-average winding current around upright with brake released.
 root = fileparts(mfilename('fullpath'));
-model = 'furuta_multibody_electrical';
+models = fullfile(root,'models');
+addpath(fullfile(root,'src','plant'),models);
+model = 'furuta_lqr_upright';
 if ~bdIsLoaded(model)
-    load_system(fullfile(root,'models',[model '.slx']));
+    load_system(fullfile(models,'phase2',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>
 end
 drive = getVariable(get_param(model,'ModelWorkspace'),'drive');
@@ -16,16 +18,8 @@ start = edges(1:end-1);
 finish = edges(2:end)-period/100;
 time = reshape([start finish].',[],1);
 requested = repelem(levels(:),2);
-input = Simulink.SimulationInput(model);
-input = input.setVariable('initialState',zeros(4,1),'Workspace',model);
-input = input.setExternalInput([time requested zeros(size(time));edges(end) levels(end) 0]);
-input = input.setModelParameter('StopTime',num2str(edges(end)), ...
-    'SimMechanicsOpenEditorOnUpdate','off', ...
-    'SaveTime','on','TimeSaveName','tout','SaveOutput','on', ...
-    'OutputSaveName','yout','SaveFormat','Array');
-result = sim(input);
-t = result.tout;
-y = result.yout;
+command = [time requested zeros(size(time));edges(end) levels(end) 0];
+[~,t,y] = furuta_electrical_simulation(models,"manual",zeros(4,1),command,edges(end),false);
 assert(size(y,2)==7 && all(isfinite(y),'all'),'Invalid electrical plant outputs.');
 [t,index] = unique(t,'last');
 y = y(index,:);

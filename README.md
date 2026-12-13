@@ -1,6 +1,6 @@
 # Furuta pendulum project
 
-The project models a rotary inverted pendulum in MATLAB and Simscape. The standalone PID, pole-placement, and LQR controllers use the same switching L298N drive and CAD-derived plant. Each recovers from the verified upright push test. The dashboard prototype displays synthetic signals and animates a synchronized pendulum schematic. Hybrid capture and hardware validation are later work.
+The project models a rotary inverted pendulum in MATLAB and Simscape. The final PID, pole-placement, and LQR files use the selectable hybrid's swing-up sequence, Stateflow supervisor, and switching electrical System. Each file fixes a different upright balance controller. The Phase 2 upright models and their push-test results are preserved separately. The dashboard prototype displays synthetic signals and animates a synchronized pendulum schematic.
 
 ## Run and verify
 
@@ -11,16 +11,14 @@ Open this folder in MATLAB R2026b. Run `run_dashboard` to launch the demo or `ve
 | Phase 1 and Phase 2 progress report | [PDF](documentation/furuta-phases-1-and-2-report.pdf) · [Editable Word report](documentation/furuta-phases-1-and-2-report.docx) · [Controller results](output/multibody/electrical_controller_push_comparison.csv) |
 | MATLAB entry points | [Launch the dashboard](run_dashboard.m) · [Run verification](verify_dashboard.m) |
 | Plant model | [Plant setup](documentation/plant-model.md) · [Euler-Lagrange derivation](documentation/nonlinear-derivation.md) · [Parameter table](src/plant/furuta_parameters.m) · [Example plant builder](build_furuta_plant.m) |
-| Simscape Multibody plant | [CAD mechanical plant and validation](documentation/multibody-plant.md) · [Multibody model](models/furuta_multibody.slx) · [Open-loop verification](open%20loop%20validation/verify_furuta_multibody.m) · [Upright fall demo](open%20loop%20validation/demo_furuta_milestone1.m) |
+| Simscape Multibody plant | [CAD mechanical plant and validation](documentation/multibody-plant.md) · [Shared plant](models/furuta_multibody.slx) · [Open-loop model](open%20loop%20validation/furuta_open_loop_model.slx) · [Open-loop verification](open%20loop%20validation/verify_furuta_multibody.m) · [Upright fall demo](open%20loop%20validation/demo_furuta_milestone1.m) |
 | Voltage-driven Simscape baseline (generated on demand) | [Voltage-profile verification](verify_furuta_voltage_plant.m) · [Upright linearization verification](verify_furuta_voltage_upright.m) |
-| L298N-driven Simscape plant | [Driver, motor and plant model](models/furuta_multibody_l298n.slx) · [Driver verification](verify_furuta_l298n.m) |
-| Switching electrical drive | [Simscape Electrical motor and H-bridge](models/furuta_multibody_electrical.slx) · [Switching verification](verify_furuta_electrical_drive.m) |
-| Switching electrical drive with swing-up | [Electrical swing-up model](models/furuta_multibody_electrical_swingup.slx) · [Swing-up verification](verify_furuta_electrical_swingup.m) |
+| Switching electrical drive | [Motor and H-bridge inside System](models/furuta_hybrid_model.slx) · [Switching verification](verify_furuta_electrical_drive.m) |
 | CAD controller wiring | [Models and wiring verification](documentation/cad-controller-wiring.md) |
-| PID controller | [Run, gains and validation](documentation/pid-controller.md) · [CAD wiring model](models/furuta_pid_model.slx) |
-| Pole-placement controller | [Design and validation](documentation/pole-placement-controller.md) · [CAD wiring model](models/furuta_pole_placement_model.slx) |
-| LQR controller | [Weights, design and validation](documentation/lqr-controller.md) · [CAD wiring model](models/furuta_lqr_model.slx) |
-| Swing-up and Stateflow | [Operation and switching guards](documentation/hybrid-control.md) · [CAD wiring model](models/furuta_hybrid_model.slx) |
+| PID controller | [Final swing-up and balance model](models/furuta_pid_model.slx) · [Phase 2 upright model](models/phase2/furuta_pid_upright.slx) |
+| Pole-placement controller | [Final swing-up and balance model](models/furuta_pole_placement_model.slx) · [Phase 2 upright model](models/phase2/furuta_pole_placement_upright.slx) |
+| LQR controller | [Final swing-up and balance model](models/furuta_lqr_model.slx) · [Phase 2 upright model](models/phase2/furuta_lqr_upright.slx) |
+| Swing-up and Stateflow | [Shared swing-up subsystem](models/furuta_swingup_controller.slx) · [Operation and switching guards](documentation/hybrid-control.md) · [Hybrid model](models/furuta_hybrid_model.slx) · [Swing-up verification](verify_furuta_electrical_swingup.m) |
 | Application | [Dashboard folder](dashboard/) · [Dashboard class](dashboard/FurutaDashboard.m) |
 | Course requirements | [Official Fall 2026 project brief](documentation/description/furuta-pendulum-project-brief-fall-2026.pdf) |
 | Dashboard integration | [Signal interface, units, and CSV logging](dashboard/README.md) |

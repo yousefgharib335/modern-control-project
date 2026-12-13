@@ -1,0 +1,61 @@
+# L298N PWM test recorded at 2026-12-12T23:03:35.7142564+02:00 on COM8
+# supply_measurement,trial,supply_V,supply_current_A
+# ready: F 20, R 20, S, C# ready: F 20, R 20, S, C <counts/rev>, N, Z; end commands with Newline
+# RPM is blank until output-shaft counts/rev is entered
+trial,direction,pwm_8bit,duty_percent,t_ms,window_ms,delta_counts,total_counts,rpm,phase
+# sent: F 10
+1,F,26,10.20,500,500,0,0,,settling
+1,F,26,10.20,1000,500,0,0,,settling
+# stopped: no encoder motion
+# sent: F 15
+2,F,38,14.90,500,500,207,207,,settling
+2,F,38,14.90,1000,500,391,598,,settling
+2,F,38,14.90,1500,500,417,1015,,sample
+2,F,38,14.90,2000,500,424,1439,,sample
+2,F,38,14.90,2500,500,432,1871,,sample
+2,F,38,14.90,3000,500,434,2305,,sample
+2,F,38,14.90,3500,500,436,2741,,sample
+2,F,38,14.90,4000,500,438,3179,,sample
+2,F,38,14.90,4500,500,439,3618,,sample
+2,F,38,14.90,5000,500,439,4057,,sample
+2,F,38,14.90,5500,500,440,4497,,sample
+2,F,38,14.90,6000,500,440,4937,,sample
+# stopped: trial complete
+# sent: F 20
+3,F,51,20.00,500,500,512,5517,,settling
+3,F,51,20.00,1000,500,802,6319,,settling
+3,F,51,20.00,1500,500,831,7150,,sample
+3,F,51,20.00,2000,500,841,7991,,sample
+3,F,51,20.00,2500,500,846,8837,,sample
+3,F,51,20.00,3000,500,854,9691,,sample
+3,F,51,20.00,3500,500,859,10550,,sample
+3,F,51,20.00,4000,500,863,11413,,sample
+3,F,51,20.00,4500,500,864,12277,,sample
+3,F,51,20.00,5000,500,867,13144,,sample
+3,F,51,20.00,5500,500,868,14012,,sample
+3,F,51,20.00,6000,500,869,14881,,sample
+# stopped: trial complete
+# sent: R 10
+4,R,26,10.20,500,500,-4,15109,,settling
+4,R,26,10.20,1000,500,0,15109,,settling
+# stopped: no encoder motion
+# sent: R 15
+5,R,38,14.90,500,500,0,15109,,settling
+5,R,38,14.90,1000,500,0,15109,,settling
+# stopped: no encoder motion
+# sent: R 20
+6,R,51,20.00,500,500,-422,14687,,settling
+6,R,51,20.00,1000,500,-690,13997,,settling
+6,R,51,20.00,1500,500,-709,13288,,sample
+6,R,51,20.00,2000,500,-709,12579,,sample
+6,R,51,20.00,2500,500,-714,11865,,sample
+6,R,51,20.00,3000,500,-720,11145,,sample
+6,R,51,20.00,3500,500,-720,10425,,sample
+6,R,51,20.00,4000,500,-723,9702,,sample
+6,R,51,20.00,4500,500,-727,8975,,sample
+6,R,51,20.00,5000,500,-732,8243,,sample
+6,R,51,20.00,5500,500,-731,7512,,sample
+6,R,51,20.00,6000,500,-731,6781,,sample
+# stopped: trial complete
+# sent: S (recorder closing)
+# stopped by command

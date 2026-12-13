@@ -1,22 +1,17 @@
 function result = verify_furuta_electrical_swingup
-% Verify that the existing swing-up law actually drives the switching bridge.
+% Check that the hybrid chart's swing-up law drives the switching bridge.
 root = fileparts(mfilename('fullpath'));
-model = 'furuta_multibody_electrical_swingup';
+models = fullfile(root,'models');
+addpath(fullfile(root,'src','plant'),models);
+model = 'furuta_hybrid_model';
 if ~bdIsLoaded(model)
     load_system(fullfile(root,'models',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>
 end
 cfg = getVariable(get_param(model,'ModelWorkspace'),'cfg');
 stopTime = 0.5;
-input = Simulink.SimulationInput(model);
-input = input.setBlockParameter([model '/Drive Command'],'LabelModeActiveChoice','SwingUp');
-input = input.setExternalInput([0 0 0;stopTime 0 0]);
-input = input.setModelParameter('StopTime',num2str(stopTime), ...
-    'SimMechanicsOpenEditorOnUpdate','off','SaveTime','on','TimeSaveName','tout', ...
-    'SaveOutput','on','OutputSaveName','yout','SaveFormat','Array');
-result = sim(input);
-y = result.yout;
-t = result.tout;
+command = [0 0 0;stopTime 0 0];
+[result,t,y] = furuta_electrical_simulation(models,"swingup",[0;pi;0;0],command,stopTime,false);
 assert(size(y,2)==7 && all(isfinite(y),'all') && abs(t(end)-stopTime)<1e-8, ...
     'FurutaElectricalSwingUp:Simulation','Missing or incomplete electrical swing-up output.');
 assert(norm(y(1,1:4).'-[0;pi;0;0],inf)<1e-7,'Unexpected initial pendulum state.');

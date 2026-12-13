@@ -1,5 +1,5 @@
 function build_furuta_cad_controllers(variant)
-% Build the controller models around the shared switching electrical System.
+% Legacy builder for the former standalone electrical plant.
 arguments
     variant (1,1) string {mustBeMember(variant,["all","pid","pole_placement","lqr","hybrid"])} = "all"
 end
@@ -7,6 +7,10 @@ root = fileparts(mfilename('fullpath'));
 models = fullfile(root,'models');
 addpath(fullfile(root,'src','plant'),fullfile(root,'src','controllers'));
 plant = 'furuta_multibody_electrical';
+if ~isfile(fullfile(models,[plant '.slx']))
+    error('FurutaControllers:LegacyBuilder', ...
+        'Edit the saved controller models in Simulink. They reference the shared Multibody plant.');
+end
 variants = {'pid','pole_placement','lqr','hybrid'};
 controllers = {'PID Controller','Pole Placement Controller','LQR Controller','Hybrid Controller'};
 if ~bdIsLoaded(plant)

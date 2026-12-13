@@ -5,12 +5,13 @@ arguments
 end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root,'src','plant'));
-model = 'furuta_multibody';
-modelFile = fullfile(root,'models',[model '.slx']);
+addpath(fullfile(root,'models'));
+model = 'furuta_open_loop_model';
+modelFile = fullfile(fileparts(mfilename('fullpath')),[model '.slx']);
 load_system(modelFile);
 if showAnimation
     open_system(model);
-    open_system([model '/State Scope']);
+    open_system([model '/Pendulum Plant/State Scope']);
 end
 
 p = furuta_cad_parameters;
@@ -22,7 +23,7 @@ stopTime = 35;
 input = Simulink.SimulationInput(model);
 input = input.setVariable('p',p,'Workspace',model);
 input = input.setVariable('initialState',x0,'Workspace',model);
-input = input.setExternalInput([0 0;stopTime 0]);
+input = input.setExternalInput([0 0 0;stopTime 0 0]);
 if showAnimation
     explorer = 'on';
 else
@@ -33,7 +34,7 @@ input = input.setModelParameter('StopTime',num2str(stopTime),'MaxStep','0.01', .
     'SaveFormat','Array','TimeSaveName','tout','OutputSaveName','yout');
 simulation = sim(input);
 time = simulation.tout;
-state = simulation.yout;
+state = simulation.yout(:,1:4);
 assert(size(state,2)==4 && all(isfinite(state),'all'),'Expected four finite plant states.');
 assert(max(abs(state(1,:).'-x0))<1e-6,'Unexpected initial conditions.');
 angle = unwrap(state(:,2));

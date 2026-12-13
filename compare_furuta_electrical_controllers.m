@@ -18,10 +18,13 @@ if ~all(isfile(metrics))
 end
 values = zeros(3,4);
 poles = strings(3,1);
+maxRealPole = zeros(3,1);
 for k = 1:numel(variants)
     result = readtable(metrics(k));
     values(k,:) = [result.Settling_s,result.PeakBridgeRequest_V,result.FinalPendulum_deg,result.FinalArm_deg];
-    poles(k) = modelPoles(root,variants(k));
+    modelEigenvalues = modelPoles(root,variants(k));
+    poles(k) = string(mat2str(sort(modelEigenvalues).',5));
+    maxRealPole(k) = max(real(modelEigenvalues));
 end
 assert(all(values(:,1)<=4),'Run passing disturbance tests before producing the controller comparison.');
 comparison = array2table(values,'VariableNames',{'Settling_s','PeakBridgeRequest_V', ...
@@ -31,12 +34,25 @@ comparison = addvars(comparison,["PID";"Pole placement";"LQR"], ...
 comparison.AverageClosedLoopPoles_per_s = poles;
 writetable(comparison,fullfile(folder,filename));
 disp(comparison);
+fprintf('\nClosed-loop pole/eigenvalue justification\n');
+fprintf(['PID: Eigenvalues of the augmented closed-loop matrix, including the integral state ' ...
+    'and both derivative filter states. Largest real part: %.4f 1/s.\n'],maxRealPole(1));
+fprintf(['Pole placement: The design checks the eigenvalues of A-B*K against the selected target poles. ' ...
+    'Largest real part: %.4f 1/s.\n'],maxRealPole(2));
+fprintf(['LQR: Eigenvalues of A-B*K using the Riccati feedback gain calculated from Q and R. ' ...
+    'Largest real part: %.4f 1/s.\n'],maxRealPole(3));
+if all(maxRealPole<0)
+    fprintf(['Every pole has a negative real part. The upright equilibrium is locally ' ...
+        'asymptotically stable for each compensated averaged closed-loop model.\n']);
+else
+    fprintf('A largest real part is nonnegative or unavailable, so this pole check does not establish stability for all three.\n');
+end
 end
 
-function formatted = modelPoles(root,variant)
-model = char("furuta_" + variant + "_model");
+function poles = modelPoles(root,variant)
+model = char("furuta_" + variant + "_upright");
 if ~bdIsLoaded(model)
-    load_system(fullfile(root,'models',[model '.slx']));
+    load_system(fullfile(root,'models','phase2',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>
 end
 workspace = get_param(model,'ModelWorkspace');
@@ -46,5 +62,4 @@ else
     design = getVariable(workspace,'stateFeedbackDesign');
     poles = design.actualPoles;
 end
-formatted = string(mat2str(sort(poles).',5));
 end

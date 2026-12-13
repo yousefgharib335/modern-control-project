@@ -2,6 +2,11 @@ function verify_furuta_l298n
 % Exercise saturated drive, both directions, disabled coasting and braking.
 root = fileparts(mfilename('fullpath'));
 model = 'furuta_multibody_l298n';
+if ~isfile(fullfile(root,'models',[model '.slx']))
+    fprintf('Running the current switching L298N test.\n');
+    verify_furuta_electrical_drive;
+    return
+end
 if ~bdIsLoaded(model)
     load_system(fullfile(root,'models',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>

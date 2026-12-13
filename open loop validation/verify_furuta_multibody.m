@@ -5,9 +5,10 @@ arguments
 end
 root=fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root,'src','plant'));
+addpath(fullfile(root,'models'));
 p=furuta_cad_parameters;
-model='furuta_multibody';
-load_system(fullfile(root,'models',[model '.slx']));
+model='furuta_open_loop_model';
+load_system(fullfile(fileparts(mfilename('fullpath')),[model '.slx']));
 cleanup=onCleanup(@()close_system(model,0));
 output=fullfile(root,'output','multibody');
 if ~isfolder(output)
@@ -36,15 +37,16 @@ for test=1:numel(names)
     input=Simulink.SimulationInput(model);
     input=input.setVariable('p',parameters,'Workspace',model);
     input=input.setVariable('initialState',x0,'Workspace',model);
-    input=input.setExternalInput([0 torques(test);stops(test) torques(test)]);
+    input=input.setExternalInput([0 torques(test) 0;stops(test) torques(test) 0]);
     input=input.setModelParameter('StopTime',num2str(stops(test),17), ...
         'SimMechanicsOpenEditorOnUpdate','off', ...
         'SaveTime','on','SaveOutput','on','SaveFormat','Array', ...
         'TimeSaveName','tout','OutputSaveName','yout');
     result=sim(input);
     t=result.tout;y=result.yout;
-    assert(size(y,2)==4 && all(isfinite(y),'all'), ...
+    assert(size(y,2)==5 && all(isfinite(y),'all'), ...
         'FurutaMultibody:Output','Expected four finite state outputs.');
+    y=y(:,1:4);
     initialError=y(1,:).'-x0;
     initialError(1:2)=atan2(sin(initialError(1:2)),cos(initialError(1:2)));
     assert(max(abs(initialError))<1e-7,'FurutaMultibody:InitialState','Joint target or sensing convention differs.');

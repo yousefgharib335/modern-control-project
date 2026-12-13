@@ -3,13 +3,12 @@
 Open the project folder in MATLAB and run:
 
 ```matlab
-build_furuta_multibody
 addpath('open loop validation')
 verify_furuta_multibody
 view_furuta_multibody
 ```
 
-`view_furuta_multibody` opens the block diagram and Multibody Explorer and simulates release from 0.1 rad away from hanging. The root input is arm torque in N m. The output is [theta0;theta1;omega0;omega1] in radians and radians per second. The State Scope shows each state in a separate plot, with one column for each joint. Multibody Explorer displays the detailed component surfaces and joint motion. The builder disables automatic visualization during numerical verification. The viewer reenables it for interactive use.
+The [open-loop model](../open%20loop%20validation/furuta_open_loop_model.slx) runs the same [shared mechanical plant](../models/furuta_multibody.slx) as the four controllers. The model exposes arm and pendulum torque inputs in N·m and outputs the four joint states and arm speed. `view_furuta_multibody` opens the model and Multibody Explorer. The State Scope inside **Pendulum Plant** shows each state in a separate plot.
 
 For the Milestone 1 fall from upright, run `demo_furuta_milestone1`. It opens the standalone animation and four-panel State Scope, releases the pendulum from 1 degree at zero motor torque, and saves the angle and rate traces. The release uses the example viscous damping from the synthetic estimation exercises. Run `demo_furuta_milestone1(false)` to collect the same numerical results without opening either window. The [response plot](../output/multibody/milestone1/fall_from_upright.png) shows the fall, oscillations, and settling about 180 degrees. The check defines settling as staying within 1 degree of hanging and 1 degree per second until the end of the run, with at least two seconds in that band.
 

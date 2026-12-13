@@ -1,21 +1,23 @@
 # CAD plant and controller wiring
 
-The four controller models each contain the **System** subsystem from [furuta_multibody_electrical.slx](../models/furuta_multibody_electrical.slx). **System** contains the switching **H-Bridge**, **DC Motor**, and **Pendulum Plant**. Each model runs separately with local joint initial conditions and feeds the plant's angles and angular rates back to its controller.
+The four controller models each contain **System**, with the switching **H-Bridge**, **DC Motor**, and a **Pendulum Plant** block referencing [furuta_multibody.slx](../models/furuta_multibody.slx). Each model supplies its own initial conditions, joint damping and reflected drive inertia. The shared plant receives motor torque and the pendulum disturbance and returns joint angles and angular rates.
 
-| Controller | CAD model | Feedback from the plant |
+| Controller | Final submission model | Balance controller selection |
 | --- | --- | --- |
-| PID/PD | [furuta_pid_model.slx](../models/furuta_pid_model.slx) | Arm and pendulum angles. The controller retains its derivative filters. |
-| Pole placement | [furuta_pole_placement_model.slx](../models/furuta_pole_placement_model.slx) | Two angles and two angular rates |
-| LQR | [furuta_lqr_model.slx](../models/furuta_lqr_model.slx) | Two angles and two angular rates |
-| Stateflow and swing-up | [furuta_hybrid_model.slx](../models/furuta_hybrid_model.slx) | Sampled angles and rates. The supervisor retains its PID, pole placement, and LQR selector. |
+| PID/PD | [furuta_pid_model.slx](../models/furuta_pid_model.slx) | Fixed to PID/PD |
+| Pole placement | [furuta_pole_placement_model.slx](../models/furuta_pole_placement_model.slx) | Fixed to pole placement |
+| LQR | [furuta_lqr_model.slx](../models/furuta_lqr_model.slx) | Fixed to LQR |
+| Selectable hybrid | [furuta_hybrid_model.slx](../models/furuta_hybrid_model.slx) | Choose PID, pole placement, or LQR in **Controller Selection** |
 
-The standalone controller models start upright at 0° with both joints at rest. They apply a 0.0004 N·m pendulum push from 0.500 to 0.550 s. The standard Phase 2 push verification starts upright. The hybrid model starts hanging at 180° and contains the swing-up stage. Change `initialState`, `pushTorque`, `pushStart`, or `pushDuration` in the corresponding model workspace to configure an interactive run. The inputs are an optional **Test Voltage V** added to the controller command, and **Brake Command**, which overrides drive voltage. The outputs include the states, controller voltage, applied drive torque, winding current, and motor terminal voltage. The standalone models also expose **Push Torque Nm**. The hybrid model outputs the Stateflow mode and suppresses both the controller and test voltage in Safe-Stop. Voltage removal coasts when Brake Command is zero.
+All four final models start hanging at 180° and simulate for 15 seconds. They use the same swing-up law, Stateflow supervisor, capture guards, and electrical plant. The fixed variants use the same balance laws and gains as the corresponding selection in the hybrid. The inputs are **Test Voltage V** and **Brake Command**. Outputs include joint states, controller voltage, drive torque, winding current, Stateflow mode and motor terminal voltage. Safe-Stop suppresses both the controller and test voltage. Voltage removal coasts when Brake Command is zero.
 
-All three standalone balance models include **Small Command Compensation** and log the actual command to the bridge as **Bridge Request V**. Their **Controller Voltage V** output is the equivalent voltage request before compensation. Their gains come from the compensated average model. The hybrid model uses the earlier checkout gains and swing-up settings. The [electrical stability analysis](electrical-stability.md) records the averaged current fit and the three balance designs for the switching System.
+The top-level **Swing-Up Controller** in each model references [furuta_swingup_controller.slx](../models/furuta_swingup_controller.slx). Its inputs are the sampled joint state and the Stateflow mode. It reads `p` and `drive` from the enclosing model, so an updated plant parameter also reaches the swing-up blocks. Edit the shared file to change the swing-up calculation or gains in all four models.
 
-Open **Pole Placement Controller** or **LQR Controller** to see the standard Simulink **State Feedback -K** matrix Gain and **Voltage Limit** Saturation blocks. The gain and limits are stored in `stateFeedbackDesign` in the corresponding model workspace.
+Each fixed model exposes its own balance subsystem, **PID Controller**, **Pole Placement Controller**, or **LQR Controller**. **Stateflow Voltage Handoff** routes the swing-up command during Swing-Up and the dedicated controller’s voltage during Stabilization. PID uses standard Simulink blocks for the sampled PID/PD gains, rate filters, integral update and anti-windup. Pole placement and LQR use standard blocks for angle wrapping, state feedback and voltage saturation.
 
-Open **PID Controller** to see the arm PID and pendulum PD built from Gain, Sum, Integrator, and Saturation blocks. **Arm Rate Filter** and **Pendulum Rate Filter** use the initial joint angles, and the anti-windup path feeds the saturation error back to the arm integral.
+Open **Hybrid Controller** in the selectable model to see the three block-based balance subsystems, **Balance Controller Selection**, and **Stateflow Voltage Handoff**. The PID memory resets when PID leaves Stabilization or another controller is selected.
+
+The Phase 2 evidence is preserved in the separate upright [PID](../models/phase2/furuta_pid_upright.slx), [pole placement](../models/phase2/furuta_pole_placement_upright.slx), and [LQR](../models/phase2/furuta_lqr_upright.slx) models. They start at 0° and apply a 0.0004 N·m push from 0.500 to 0.550 s. They retain their compensated gains and the **Bridge Request V** output used in the [upright push comparison](../output/multibody/electrical_controller_push_comparison.csv).
 
 From the project folder in MATLAB, run the following to verify the saved models:
 
@@ -23,6 +25,6 @@ From the project folder in MATLAB, run the following to verify the saved models:
 verify_furuta_cad_controllers
 ```
 
-The verifier checks initial conditions, the drive and brake input connections, switching voltage, current-to-torque coupling, and hybrid Safe-Stop. To open a saved model by name, run `addpath('models')` first. After revising the standalone electrical System, run `build_furuta_cad_controllers` to regenerate the controller models with the revised System. The earlier example simulations can be regenerated from their individual builder scripts.
+The verifier checks initial conditions, the fixed controller assignments, drive and brake connections, switching voltage, current-to-torque coupling, and Safe-Stop. Run `verify_furuta_hybrid_electrical` for the selectable hybrid or pass a fixed model filename to run its 180° test and save its own results. To open a saved model by name, run `addpath('models')` first.
 
 The models expose the simulation signals through their output ports. Click **Run** in Simulink to open Multibody Explorer automatically, then click **Play** in the viewer to replay the run.

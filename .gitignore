@@ -3,3 +3,5 @@
 *.slxc
 *.asv
 /models/matlab_workspace.mat
+*.autosave
+OldVersions/

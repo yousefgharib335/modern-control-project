@@ -18,9 +18,9 @@ compare_furuta_electrical_controllers(test);
 end
 
 function passed = evaluateController(root,folder,variant,test)
-model = char("furuta_" + variant + "_model");
+model = char("furuta_" + variant + "_upright");
 if ~bdIsLoaded(model)
-    load_system(fullfile(root,'models',[model '.slx']));
+    load_system(fullfile(root,'models','phase2',[model '.slx']));
     cleanup = onCleanup(@()close_system(model,0)); %#ok<NASGU>
 end
 assert(getSimulinkBlockHandle([model '/Small Command Compensation'])~=-1, ...

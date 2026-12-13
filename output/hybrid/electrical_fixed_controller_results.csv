@@ -1,0 +1,4 @@
+"Model","Controller","CaptureTime_s","ClosestUpright_deg","LastSecondMaxError_deg","LastSecondMaxRate_rad_s","FinalMode","CapturePassed","MaxCommandAfterStop_V","MaxCurrentAfterStop_A","SafeStopPassed"
+"furuta_pid_model","PID","NaN","178.024380299701","179.99999819261","0.0496367112660613","0","0","0","2.17296469508559e-25","1"
+"furuta_pole_placement_model","Pole placement","NaN","178.024380299701","179.99999819261","0.0496367112660613","0","0","0","2.17296469508559e-25","1"
+"furuta_lqr_model","LQR","NaN","178.024380299701","179.99999819261","0.0496367112660613","0","0","0","2.17296469508559e-25","1"

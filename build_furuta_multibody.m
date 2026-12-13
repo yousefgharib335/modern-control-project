@@ -4,6 +4,10 @@ arguments
     driveMode (1,1) string {mustBeMember(driveMode,["torque","voltage","l298n","electrical","electrical_swingup"])} = "torque"
 end
 root=fileparts(mfilename('fullpath'));
+if driveMode=="torque" && isfile(fullfile(root,'models','furuta_multibody.slx'))
+    error('FurutaMultibody:SavedPlant', ...
+        'Edit the saved Multibody plant in Simulink. Use view_furuta_multibody to run the open-loop model.');
+end
 addpath(fullfile(root,'src','plant'));
 p=furuta_cad_parameters;
 disp('Loaded CAD parameter snapshot.');

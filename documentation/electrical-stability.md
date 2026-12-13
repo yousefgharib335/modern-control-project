@@ -1,6 +1,6 @@
 # Stability with the switching electrical System
 
-The standalone electrical model uses a 1 kHz switching H-bridge, an assumed 12.003374 µH winding inductance, and the CAD pendulum. For the near-upright check, the model starts at zero joint angles and rates, with brake released. Each command is held for eight PWM periods. The verifier averages current over five complete periods after the first two periods of each command.
+The calibration uses the Phase 2 LQR model with feedback set to zero for the run. It uses a 1 kHz switching H-bridge, an assumed 12.003374 µH winding inductance, and the CAD pendulum. For the near-upright check, the model starts at zero joint angles and rates, with brake released. Each command is held for eight PWM periods. The verifier averages current over five complete periods after the first two periods of each command.
 
 ## Averaged current and operating range
 
@@ -25,7 +25,7 @@ In the earlier 0.5 mH simulation before compensation, the release from +1° stay
 
 ## Small-command compensation
 
-Each standalone balance controller sends its equivalent voltage request to **Small Command Compensation** once per PWM period. The stage converts the request to an average current target using the 0.7 V fit slope. For larger targets it inverts the measured current map. For targets below the smallest tested nonzero current, it accumulates the fractional demand and schedules signed 0.15 V command pulses among zero-command periods. Braking resets the accumulator. The calibrated controller path caps its bridge request at 2.8 V, the highest command used in the fit. The external test-voltage input still adds a disturbance after compensation.
+Each Phase 2 upright controller sends its equivalent voltage request to **Small Command Compensation** once per PWM period. The stage converts the request to an average current target using the 0.7 V fit slope. For larger targets it inverts the measured current map. For targets below the smallest tested nonzero current, it accumulates the fractional demand and schedules signed 0.15 V command pulses among zero-command periods. Braking resets the accumulator. The calibrated controller path caps its bridge request at 2.8 V, the highest command used in the fit. The external test-voltage input adds a disturbance after compensation.
 
 The average-design poles describe the ideal compensated plant. The switching simulation tests practical recovery in a finite tolerance band. The minimum pulse and the current map come from the simulation assumptions and require hardware calibration before deployment.
 
@@ -59,13 +59,11 @@ For this test, the verifier sets the initial state to 0° with zero joint rates.
 
 To reproduce the original release, call `evaluate_furuta_electrical_controllers(["pid","pole_placement","lqr"],"release")`.
 
-From the project folder in MATLAB, regenerate the analysis and run the upright push test with
+From the project folder in MATLAB, run the electrical calibration and analysis below. The upright push evaluation uses the preserved models in `models/phase2`. After a motor parameter change, update the gains in the upright models before repeating that evaluation.
 
 ```matlab
 verify_furuta_electrical_upright
+addpath('Stability analysis')
 analyze_furuta_electrical_stability
-build_furuta_cad_controllers("pid")
-build_furuta_cad_controllers("pole_placement")
-build_furuta_cad_controllers("lqr")
 evaluate_furuta_electrical_controllers
 ```
