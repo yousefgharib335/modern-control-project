@@ -4,12 +4,12 @@ The project models a rotary inverted pendulum in MATLAB and Simscape. The final 
 
 ## Run and verify
 
-Open this folder in MATLAB R2026b. Run `run_dashboard` to launch the demo or `verify_dashboard` to run the smoke test. Both scripts resolve project paths from their own location.
+Open this folder in MATLAB R2026b. From the project root, run `run('dashboard/run_dashboard.m')` to launch the demo or `run('dashboard/verify_dashboard.m')` to run the smoke test.
 
 | Area | Files |
 | --- | --- |
 | Phase 1 and Phase 2 progress report | [PDF](documentation/furuta-phases-1-and-2-report.pdf) · [Editable Word report](documentation/furuta-phases-1-and-2-report.docx) · [Controller results](output/multibody/electrical_controller_push_comparison.csv) |
-| MATLAB entry points | [Launch the dashboard](run_dashboard.m) · [Run verification](verify_dashboard.m) |
+| MATLAB entry points | [Launch the dashboard](dashboard/run_dashboard.m) · [Run verification](dashboard/verify_dashboard.m) |
 | Plant model | [Plant setup](documentation/plant-model.md) · [Euler-Lagrange derivation](documentation/nonlinear-derivation.md) · [Parameter table](src/plant/furuta_parameters.m) · [Example plant builder](build_furuta_plant.m) |
 | Simscape Multibody plant | [CAD mechanical plant and validation](documentation/multibody-plant.md) · [Shared plant](models/furuta_multibody.slx) · [Open-loop model](open%20loop%20validation/furuta_open_loop_model.slx) · [Open-loop verification](open%20loop%20validation/verify_furuta_multibody.m) · [Upright fall demo](open%20loop%20validation/demo_furuta_milestone1.m) |
 | Voltage-driven Simscape baseline (generated on demand) | [Voltage-profile verification](verify_furuta_voltage_plant.m) · [Upright linearization verification](verify_furuta_voltage_upright.m) |

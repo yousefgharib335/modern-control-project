@@ -1,6 +1,6 @@
 # Section 4.6 — Furuta dashboard
 
-In MATLAB, open the project root folder and run `run_dashboard`.
+In MATLAB, open this `dashboard` folder. Run `run_dashboard` to launch the demo or `verify_dashboard` to run the smoke test. From the project root, use `run('dashboard/run_dashboard.m')` or `run('dashboard/verify_dashboard.m')`.
 
 The programmatic MATLAB GUI uses `uifigure` and requires MATLAB; it does not require a Simulink model to demonstrate the interface. It displays arm angle, pendulum angle, motor command, angular velocities, controller mode, three rolling time plots, and a synchronized 3D schematic. The window can be resized. Start, pause, reset, and CSV export are available.
 
@@ -34,5 +34,7 @@ Do not call graphics updates in generated embedded controller code. Feed the GUI
 The schematic is driven by the same input angles. Its unit lengths are illustrative; it can be replaced by the Section 4.5 team's digital twin. It is not yet validated against physical hardware.
 
 ## Data logging
+
+The smoke test regenerates the [preview](output/dashboard_preview.png) and [sample CSV](output/dashboard_test.csv) using synthetic input. MATLAB prints the result in the Command Window. The [saved MATLAB log](output/dashboard_test.log) records a previous run.
 
 Export CSV saves all samples received since the last reset/source change, with columns for time, both angles, motor command, angular rates, mode, and source. Logging remains in memory until reset/close, so export before closing. Long experiments should use the team's acquisition logger for persistent recording.
